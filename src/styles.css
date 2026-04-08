@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #5e8f1e;
+  --color-secondary: #7dba28;
+  --color-accent: #e8f3d8;
+  --color-surface: #ffffff;
+  --color-background: #f4faec;
+  --shadow-dashboard: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+body {
+  @apply bg-background;
+  font-family: "Segoe UI", sans-serif;
+}
