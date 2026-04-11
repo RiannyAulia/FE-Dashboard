@@ -12,6 +12,14 @@
       </div>
 
       <div class="text-right">
+        <div class="mb-1">
+          <span
+            class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold"
+            :class="connectionStatusClass"
+          >
+            {{ connectionStatusLabel }}
+          </span>
+        </div>
         <div class="text-primary text-xl font-bold">{{ currentTime }}</div>
         <div class="text-gray-500 text-xs">
           Last updated: {{ formattedLastUpdated }}
@@ -58,7 +66,10 @@ export default {
       kpi: {},
       waiting: [],
       lastUpdated: null,
-      currentTime: ""
+      currentTime: "",
+      clockTimerId: null,
+      closeSSE: null,
+      isConnected: false
     }
   },
 
@@ -80,6 +91,16 @@ export default {
 
       const date = new Date(this.lastUpdated)
       return date.toLocaleTimeString()
+    },
+
+    connectionStatusLabel() {
+      return this.isConnected ? "Connected" : "Disconnected"
+    },
+
+    connectionStatusClass() {
+      return this.isConnected
+        ? "bg-emerald-100 text-emerald-700"
+        : "bg-rose-100 text-rose-700"
     }
   },
 
@@ -92,13 +113,32 @@ export default {
 
   mounted() {
     this.updateClock()
-    setInterval(this.updateClock, 1000)
+    this.clockTimerId = setInterval(this.updateClock, 1000)
 
-    connectSSE((data) => {
-      this.kpi = data.kpi || {}
-      this.waiting = data.waiting || []
-      this.lastUpdated = data.last_updated
-    })
+    this.closeSSE = connectSSE(
+      (data) => {
+        this.kpi = data.kpi || {}
+        this.waiting = data.waiting || []
+        this.lastUpdated = data.last_updated
+      },
+      {
+        onOpen: () => {
+          this.isConnected = true
+        },
+        onError: () => {
+          this.isConnected = false
+        }
+      }
+    )
+  },
+
+  beforeUnmount() {
+    if (this.clockTimerId) {
+      clearInterval(this.clockTimerId)
+    }
+    if (this.closeSSE) {
+      this.closeSSE()
+    }
   }
 }
 </script>
